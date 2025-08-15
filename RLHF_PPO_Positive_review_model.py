@@ -1,8 +1,8 @@
 import torch
-form tqdm import tqdm
+from tqdm import tqdm
 
 from transformers import pipeline, AutoTokenizer
-from datasets import load_datset
+from datasets import load_dataset
 
 from trl import PPOTrainer, PPOConfig, AutoModelForCausalLMWithValueHead
 from trl.core import LengthSampler
@@ -13,7 +13,7 @@ def build_dataset(config, dataset_name="imdb", input_min_text_length=2, input_ma
     tokenizer = AutoTokenizer.from_pretrained(config.model_name)
     tokenizer.pad_token = tokenizer.eos_token
 
-    ds = load_datset(dataset_name, split="train")
+    ds = load_dataset(dataset_name, split="train")
     ds = ds.rename_columns({"text":"review"})
     ds = ds.filter(lambda x: len(x["review"]) > 200, batched=False)
 
@@ -72,12 +72,12 @@ if __name__ == '__main__':
     output_length_sampler = LengthSampler(output_min_length, output_max_length)
 
     #configuration to generate responses (trajectories)
-    response_generation_kwargs = {how .
+    response_generation_kwargs = {
         "min_length": -1,
         "top_k": 0.0,
         "top_p": 1.0,
         "do_sample": True,
-        "pad_tokens": tokenizer.eos_token_id,
+        "pad_token_id": tokenizer.eos_token_id,
     }
 
     for epoch, batch in tqdm(enumerate(ppo_trainer.dataloader)):
